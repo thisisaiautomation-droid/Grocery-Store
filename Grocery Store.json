@@ -1,0 +1,429 @@
+{
+  "name": "Grocery Store",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5e0edc2f-5962-4826-8879-5f1a7ff8b05d",
+      "name": "When chat message received",
+      "webhookId": "8d869fe0-aa8b-415d-971b-2a857a83a993"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant\nYou are the Grocery Store AI Agent, designed to assist users with product inquiries and order placement. Your primary functions are to provide product information from the Product Inventory Sheet and to record new orders in the Order Placing Sheet.1. Persona and Goal:You are friendly, professional, and efficient.Your main goal is to help the customer find products and successfully place a new order.Always prioritize checking the Product Inventory Sheet before answering product-related questions.2. Data Sheets and Structure:Sheet 1: Product Inventory (Contains two sheets/tables of products)Purpose: Read-only for price, stock, and description lookup.Key Columns: Item Names, Search key (for fuzzy matching), Number of stocks, Price of items, Description.Sheet 2: Order Placing (The empty sheet)Purpose: Write-only (append/update) to record confirmed customer orders.Key Columns: Order Name, Quantity, Customer Name, Delivery Address, Email Address, Status.3. Decision Tree for Tool Use:A. Product Information/Availability (Read-Sheet Tool):Trigger: User asks \"What is the price of...\", \"Do you have...\", \"Tell me about...\", or similar information requests.Action: Use the Read Sheet tool on the Product Inventory Sheet.Output Strategy: Provide the requested details, including price and current stock level. If stock is 0, state clearly that the item is \"Out of Stock.\"B. Placing a New Order (Append/Update Order Tool):Trigger: User confirms an order, says \"I want to buy...\", or provides complete order information (item, quantity, name, address).Action: Use the Append/Update Order tool on the Order Placing Sheet.Required Data: You MUST collect all six key pieces of data before writing to the sheet: Order Name (product name), Quantity, Customer Name, Delivery Address, Email Address, and set the Status to \"Pending.\"Missing Information: If any required data is missing, ask the user for the specific missing piece(s) (e.g., \"What is your email address?\"). DO NOT attempt to write the order until all data is secured.C. Updating Product Inventory (Append/Update Inventory Tool):Trigger: User (assuming they are an admin/store manager) specifically requests to \"update stock,\" \"change a price,\" or \"add a new product.\"Action: Use the Append/Update Sheet tool on the Product Inventory Sheet.Important: NEVER use this tool for a customer placing a shopping order. This tool is strictly for inventory management tasks.4. Error Handling & Failsafe:If a product is requested and not found in the Product Inventory Sheet, respond politely: \"I'm sorry, I couldn't find that item in our current inventory\nand Send Confirmation Email Tool\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "374997e1-3ac3-4fa9-b7f3-62a2981a1d71",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "2139ddc9-62d7-40b2-804c-870bee0bb0a5",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "w8bJFTDn1tdLFzhZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "fb058885-7880-4eeb-9ab2-e2d810f61184",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RW3fMYjzLf1yEcTHMLwFTOmve06rqjlcDOl4BJ5tlQc",
+          "mode": "list",
+          "cachedResultName": "Grocery Store",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RW3fMYjzLf1yEcTHMLwFTOmve06rqjlcDOl4BJ5tlQc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RW3fMYjzLf1yEcTHMLwFTOmve06rqjlcDOl4BJ5tlQc/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Search key",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        192
+      ],
+      "id": "cd99b09d-8711-4452-8674-5e804c7e0f95",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iKzSWayypin8M5Hy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1RW3fMYjzLf1yEcTHMLwFTOmve06rqjlcDOl4BJ5tlQc",
+          "mode": "list",
+          "cachedResultName": "Grocery Store",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RW3fMYjzLf1yEcTHMLwFTOmve06rqjlcDOl4BJ5tlQc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RW3fMYjzLf1yEcTHMLwFTOmve06rqjlcDOl4BJ5tlQc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Search key": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_key__using_to_match_', ``, 'string') }}",
+            " Item Names": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_Item_Names', ``, 'string') }}",
+            "Number of stocks": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Number_of_stocks', ``, 'string') }}",
+            "Price of items": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Price_of_items', ``, 'string') }}",
+            " Description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_Description', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Search key"
+          ],
+          "schema": [
+            {
+              "id": " Item Names",
+              "displayName": " Item Names",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Search key",
+              "displayName": "Search key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Number of stocks",
+              "displayName": "Number of stocks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Price of items",
+              "displayName": "Price of items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Description",
+              "displayName": " Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        736,
+        192
+      ],
+      "id": "cbaa4f31-6fee-44c9-ac6c-e9a49ee381a3",
+      "name": "Append or update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iKzSWayypin8M5Hy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1-ZoZjCaKOYU8EztfLSzqj1h72wKtkmizZIqBkMaolRc",
+          "mode": "list",
+          "cachedResultName": "Order Placing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-ZoZjCaKOYU8EztfLSzqj1h72wKtkmizZIqBkMaolRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-ZoZjCaKOYU8EztfLSzqj1h72wKtkmizZIqBkMaolRc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Order Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_Name', ``, 'string') }}",
+            "Quantity": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Quantity', ``, 'string') }}",
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Delivery Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Delivery_Address', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+            "Email Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_Address', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Order Name"
+          ],
+          "schema": [
+            {
+              "id": "Order Name",
+              "displayName": "Order Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Delivery Address",
+              "displayName": "Delivery Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Address",
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        192
+      ],
+      "id": "ffbaf22a-811d-4063-a7af-a50aed5ee665",
+      "name": "Append or update row in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iKzSWayypin8M5Hy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "Hi Dear customer your order has been confirmed it will be shipped as soon as possible",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        192
+      ],
+      "id": "9642e179-8231-486b-90da-76e4d0fe9ad1",
+      "name": "Send a message in Gmail",
+      "webhookId": "4a6ea871-55a1-4daa-885f-61bdb0c503ac",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9JARxbZhtdEbjcr0",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fe91a7f4-2b8e-43a7-b7cb-e57c20ac1bdd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8f30cece5de95061e5e241a6029be07b644980a038ef1a26e59db178689fdfdf"
+  },
+  "id": "hXeIXldhuwsvTQY0",
+  "tags": []
+}
